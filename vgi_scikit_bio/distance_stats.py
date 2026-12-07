@@ -289,7 +289,12 @@ class _MantelArgs:
     id_2: Annotated[str, Arg("id_2", default="", doc="Second-id column (defaults to the second column).")]
     distance_x: Annotated[str, Arg("distance_x", default="", doc="First distance column (defaults to the third).")]
     distance_y: Annotated[str, Arg("distance_y", default="", doc="Second distance column (defaults to the fourth).")]
-    method: Annotated[str, Arg("method", default="pearson", doc="Correlation method: pearson or spearman.")]
+    method: Annotated[
+        str,
+        Arg(
+            "method", default="pearson", choices=("pearson", "spearman"), doc="Correlation method: pearson or spearman."
+        ),
+    ]
     permutations: Annotated[int, Arg("permutations", default=999, doc="Number of permutations for the p-value.")]
 
 

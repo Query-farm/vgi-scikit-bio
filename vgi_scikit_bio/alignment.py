@@ -201,7 +201,9 @@ class _AlignArgs:
     seq1: Annotated[str, Arg("seq1", default="", doc="First sequence column (defaults to the first non-id column).")]
     seq2: Annotated[str, Arg("seq2", default="", doc="Second sequence column (defaults to the second non-id column).")]
     id: Annotated[str, Arg("id", default="", doc="Optional id column carried onto each row.")]
-    mode: Annotated[str, Arg("mode", default="global", doc="Alignment mode: 'global' or 'local'.")]
+    mode: Annotated[
+        str, Arg("mode", default="global", choices=("global", "local"), doc="Alignment mode: 'global' or 'local'.")
+    ]
 
 
 def _resolve_pair(schema: pa.Schema, id_col: str, seq1: str, seq2: str) -> tuple[str, str]:

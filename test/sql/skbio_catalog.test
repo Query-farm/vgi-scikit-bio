@@ -36,5 +36,24 @@ SELECT round(skbio.gc_content('GGCC'), 1);
 ----
 1.0
 
+query TT
+SELECT function_name, arg_choices FROM vgi_function_arguments(catalog := 'skbio')
+WHERE (function_name IN ('pairwise_align_nucleotide', 'pairwise_align_protein') AND arg_name = 'mode')
+   OR (function_name = 'mantel' AND arg_name = 'method') ORDER BY function_name;
+----
+mantel	["pearson", "spearman"]
+pairwise_align_nucleotide	["global", "local"]
+pairwise_align_protein	["global", "local"]
+
+statement error
+SELECT * FROM skbio.alignment.pairwise_align_nucleotide((SELECT 'ACGT' AS a, 'ACGT' AS b), mode := 'invalid');
+----
+<REGEX>:.*
+
+statement error
+SELECT * FROM skbio.stats.mantel((SELECT 'a' AS id_1, 'b' AS id_2, 1.0 AS x, 1.0 AS y), method := 'invalid');
+----
+<REGEX>:.*
+
 statement ok
 DETACH skbio;

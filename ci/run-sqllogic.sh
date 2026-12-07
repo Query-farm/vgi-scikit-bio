@@ -38,7 +38,7 @@ files=( "$SRC"/$PATTERN )
 for f in "${files[@]}"; do
   rel="${f#"$SRC"/}"
   mkdir -p "$STAGE/$(dirname "$rel")"
-  awk '/^require[ \t]+(vgi|httpfs|json)[ \t]*$/ { print "statement ok"; print "LOAD " $2 ";"; print ""; next } { print }' \
+  awk '/^require[ \t]+(vgi|httpfs|json)[ \t]*$/ { print "statement ok"; print "LOAD " $2 ";"; print ""; if ($2 == "vgi") { print "statement ok"; print "LOAD httpfs;"; print "" } next } { print }' \
     "$f" > "$STAGE/$rel"
 done
 
@@ -59,4 +59,8 @@ timeout "${WARMUP_TIMEOUT:-300}" "$HAYBARN_UNITTEST" --keep-home --test-dir "$SR
 rm -f "$STAGE/_warm.test"
 
 cd "$SRC"
-"$HAYBARN_UNITTEST" --keep-home --test-dir "$SRC" "$STAGE_REL/$PATTERN"
+# Transport errors must fail, rather than turning the HTTP lane into skipped tests.
+cat > "$STAGE/config.json" <<'JSON'
+{"skip_error_messages": ["__never_matches__"]}
+JSON
+"$HAYBARN_UNITTEST" --keep-home --test-config "$STAGE/config.json" --test-dir "$SRC" "$STAGE_REL/$PATTERN"
